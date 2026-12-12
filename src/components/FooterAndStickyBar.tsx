@@ -14,6 +14,7 @@ import {
   ServiceCity,
   getWhatsAppUrl,
 } from "@/data/tiffinConfig";
+import Reveal from "./Reveal";
 
 interface FooterAndStickyBarProps {
   selectedCity: ServiceCity | null;
@@ -70,34 +71,34 @@ export default function FooterAndStickyBar({
           </div>
 
           <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {steps.map((item) => {
+            {steps.map((item, idx) => {
               const Icon = item.icon;
               return (
-                <div
-                  key={item.step}
-                  className="rounded-2xl border border-[#E6D8C5] bg-[#FBF7F0] p-6"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#C85A17] text-white">
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <span className="font-serif text-2xl font-bold text-[#D8C6B0]">
-                      {item.step}
-                    </span>
+                <Reveal key={item.step} delayMs={idx * 90}>
+                  <div className="h-full rounded-2xl border border-[#E6D8C5] bg-[#FBF7F0] p-6 transition duration-300 hover:-translate-y-1 hover:shadow-md">
+                    <div className="flex items-center justify-between">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#C85A17] text-white">
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <span className="font-serif text-2xl font-bold text-[#D8C6B0]">
+                        {item.step}
+                      </span>
+                    </div>
+                    <h3 className="mt-4 font-serif text-xl font-bold text-[#241A13]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[#5C4D42]">
+                      {item.desc}
+                    </p>
                   </div>
-                  <h3 className="mt-4 font-serif text-xl font-bold text-[#241A13]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#5C4D42]">
-                    {item.desc}
-                  </p>
-                </div>
+                </Reveal>
               );
             })}
           </div>
 
           {/* Direct Call & WhatsApp Banner */}
-          <div className="mt-12 flex flex-col items-start justify-between gap-6 rounded-3xl bg-[#241A13] p-8 text-white sm:p-10 lg:flex-row lg:items-center">
+          <Reveal delayMs={120}>
+            <div className="mt-12 flex flex-col items-start justify-between gap-6 rounded-3xl bg-[#241A13] p-8 text-white sm:p-10 lg:flex-row lg:items-center">
             <div className="max-w-xl">
               <h3 className="font-serif text-2xl font-bold sm:text-3xl">
                 Hungry for Homemade Food Today?
@@ -125,7 +126,8 @@ export default function FooterAndStickyBar({
                 Chat on WhatsApp
               </a>
             </div>
-          </div>
+            </div>
+          </Reveal>
         </div>
       </section>
 

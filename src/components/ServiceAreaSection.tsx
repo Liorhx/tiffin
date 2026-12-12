@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import {
   CheckCircle2,
@@ -44,6 +44,34 @@ export default function ServiceAreaSection({
 }: ServiceAreaSectionProps) {
   const [query, setQuery] = useState("");
   const [resetSignal, setResetSignal] = useState(0);
+  const [shouldLoadMap, setShouldLoadMap] = useState(false);
+  const mapTriggerRef = useRef<HTMLDivElement | null>(null);
+  const mapVisible = shouldLoadMap || Boolean(selectedCity);
+
+  useEffect(() => {
+    if (mapVisible) return;
+
+    const el = mapTriggerRef.current;
+    if (!el) return;
+
+    if (typeof IntersectionObserver === "undefined") {
+      const id = window.setTimeout(() => setShouldLoadMap(true), 0);
+      return () => window.clearTimeout(id);
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldLoadMap(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "350px" }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [mapVisible]);
 
   const filteredCities = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -158,13 +186,31 @@ export default function ServiceAreaSection({
 
         {/* Main Map + Active Zone Card */}
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Interactive Map */}
-          <div className="lg:col-span-7 xl:col-span-8">
-            <HaryanaLeafletMap
-              selectedCity={selectedCity}
-              onSelectCity={handleCitySelect}
-              resetViewSignal={resetSignal}
-            />
+          {/* Interactive Map (deferred until near viewport for fast initial paint) */}
+          <div ref={mapTriggerRef} className="lg:col-span-7 xl:col-span-8">
+            {mapVisible ? (
+              <HaryanaLeafletMap
+                selectedCity={selectedCity}
+                onSelectCity={handleCitySelect}
+                resetViewSignal={resetSignal}
+              />
+            ) : (
+              <div className="flex h-[430px] w-full items-center justify-center rounded-2xl border border-[#E6D8C5] bg-[#F4ECE0] sm:h-[520px] lg:h-[580px]">
+                <div className="flex flex-col items-center gap-3 text-center px-6">
+                  <MapPin className="h-8 w-8 text-[#C85A17]" />
+                  <p className="text-sm font-semibold text-[#241A13]">
+                    Interactive Haryana Delivery Map
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setShouldLoadMap(true)}
+                    className="rounded-xl bg-[#C85A17] px-4 py-2 text-xs font-semibold text-white hover:bg-[#A9480F]"
+                  >
+                    Load Map Now
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Right Sidebar: Selected Zone Details + Matching Areas */}

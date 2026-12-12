@@ -1,29 +1,42 @@
 "use client";
 
-import { CalendarDays, Check, MessageCircle, Phone, Sparkles } from "lucide-react";
+import Image from "next/image";
+import { Check, MessageCircle, Phone, Sparkles } from "lucide-react";
 import {
   SITE_CONFIG,
   ServiceCity,
   TIFFIN_PLANS,
-  WEEKLY_MENU,
   getWhatsAppUrl,
 } from "@/data/tiffinConfig";
+import Reveal from "./Reveal";
 
-interface PlansAndMenuSectionProps {
+interface PlansSectionProps {
   selectedCity: ServiceCity | null;
 }
 
-export default function PlansAndMenuSection({
-  selectedCity,
-}: PlansAndMenuSectionProps) {
+const PLAN_IMAGES: Record<string, { src: string; alt: string }> = {
+  trial: {
+    src: "/images/dish-tiffin-dabba.webp",
+    alt: "Unpacked 4-tier Indian stainless steel tiffin dabba with fresh sabzi, dal, and rotis",
+  },
+  "monthly-single": {
+    src: "/images/dish-dal-sabzi.webp",
+    alt: "Steaming yellow Dal Tadka, Aloo Gobhi sabzi, jeera rice, and boondi raita",
+  },
+  "monthly-combo": {
+    src: "/images/dish-sunday-special.webp",
+    alt: "Full day homestyle Haryana thali featuring Shahi Paneer, Dal Makhani, Pulao, and Gulab Jamun",
+  },
+};
+
+export default function PlansSection({ selectedCity }: PlansSectionProps) {
   return (
-    <>
-      {/* Tiffin Plans */}
-      <section
-        id="plans"
-        className="scroll-mt-20 border-t border-[#E6D8C5] bg-white py-16 sm:py-20"
-      >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section
+      id="plans"
+      className="scroll-mt-20 border-t border-[#E6D8C5] bg-white py-16 sm:py-20"
+    >
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <Reveal>
           <div className="mx-auto max-w-2xl text-center">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C85A17]/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#C85A17]">
               <Sparkles className="h-3.5 w-3.5" />
@@ -37,71 +50,83 @@ export default function PlansAndMenuSection({
               us directly{selectedCity ? ` for ${selectedCity.name}` : ""}.
             </p>
           </div>
+        </Reveal>
 
-          <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3">
-            {TIFFIN_PLANS.map((plan) => {
-              const waUrl = getWhatsAppUrl(
-                `Namaste ${SITE_CONFIG.brandName}! I want to book the "${plan.name}" (${plan.priceMonthly})${
-                  selectedCity ? ` in ${selectedCity.name}, Haryana` : " in Haryana"
-                }. Please confirm availability.`
-              );
+        <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3">
+          {TIFFIN_PLANS.map((plan, idx) => {
+            const waUrl = getWhatsAppUrl(
+              `Namaste ${SITE_CONFIG.brandName}! I want to book the "${plan.name}" (${plan.priceMonthly})${
+                selectedCity ? ` in ${selectedCity.name}, Haryana` : " in Haryana"
+              }. Please confirm availability.`
+            );
+            const planImg = PLAN_IMAGES[plan.id] ?? PLAN_IMAGES["monthly-single"];
 
-              return (
+            return (
+              <Reveal key={plan.id} delayMs={idx * 100}>
                 <div
-                  key={plan.id}
-                  className={`relative flex flex-col justify-between rounded-3xl border p-6 sm:p-8 transition ${
+                  className={`group relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border transition duration-300 hover:-translate-y-1 ${
                     plan.popular
                       ? "border-[#C85A17] bg-[#FBF7F0] shadow-lg shadow-[#C85A17]/10"
-                      : "border-[#E6D8C5] bg-white shadow-sm"
+                      : "border-[#E6D8C5] bg-white shadow-sm hover:shadow-md"
                   }`}
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="font-serif text-2xl font-bold text-[#241A13]">
-                        {plan.name}
-                      </h3>
+                    {/* Appetizing Food Image Header */}
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#EFE6D8]">
+                      <Image
+                        src={planImg.src}
+                        alt={planImg.alt}
+                        fill
+                        sizes="(max-width: 1024px) 100vw, 33vw"
+                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                      />
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#241A13]/60 via-[#241A13]/10 to-transparent" />
                       {plan.badge && (
                         <span
-                          className={`rounded-full px-3 py-1 text-xs font-bold ${
+                          className={`absolute right-4 top-4 rounded-full px-3 py-1 text-xs font-bold shadow-sm ${
                             plan.popular
                               ? "bg-[#C85A17] text-white"
-                              : "bg-[#F4ECE0] text-[#5C4D42]"
+                              : "bg-white/95 text-[#241A13]"
                           }`}
                         >
                           {plan.badge}
                         </span>
                       )}
+                      <div className="absolute bottom-3 left-4 right-4 flex items-baseline justify-between text-white">
+                        <span className="font-serif text-2xl font-bold drop-shadow">
+                          {plan.priceMonthly}
+                        </span>
+                        <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-bold text-[#1B6B3A]">
+                          {plan.pricePerMeal}
+                        </span>
+                      </div>
                     </div>
 
-                    <p className="mt-2 text-sm text-[#5C4D42]">{plan.tagline}</p>
+                    <div className="p-6 sm:p-7">
+                      <h3 className="font-serif text-2xl font-bold text-[#241A13]">
+                        {plan.name}
+                      </h3>
+                      <p className="mt-1.5 text-sm text-[#5C4D42]">{plan.tagline}</p>
 
-                    <div className="mt-5 flex items-baseline gap-2 border-b border-[#E6D8C5] pb-5">
-                      <span className="font-serif text-3xl font-bold text-[#241A13]">
-                        {plan.priceMonthly}
-                      </span>
-                      <span className="text-xs font-semibold text-[#1B6B3A]">
-                        ({plan.pricePerMeal})
-                      </span>
+                      <ul className="mt-5 space-y-3 border-t border-[#E6D8C5] pt-5">
+                        {plan.includes.map((item) => (
+                          <li
+                            key={item}
+                            className="flex items-start gap-2.5 text-sm text-[#241A13]"
+                          >
+                            <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#1B6B3A]" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+
+                      <p className="mt-5 rounded-xl bg-[#F4ECE0]/70 px-3.5 py-2 text-xs font-medium text-[#5C4D42]">
+                        <strong>Ideal for:</strong> {plan.idealFor}
+                      </p>
                     </div>
-
-                    <ul className="mt-5 space-y-3">
-                      {plan.includes.map((item) => (
-                        <li
-                          key={item}
-                          className="flex items-start gap-2.5 text-sm text-[#241A13]"
-                        >
-                          <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#1B6B3A]" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-
-                    <p className="mt-5 rounded-xl bg-[#F4ECE0]/70 px-3.5 py-2 text-xs font-medium text-[#5C4D42]">
-                      <strong>Ideal for:</strong> {plan.idealFor}
-                    </p>
                   </div>
 
-                  <div className="mt-6 grid grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-2 gap-2.5 px-6 pb-6 sm:px-7 sm:pb-7">
                     <a
                       href={SITE_CONFIG.phoneHref}
                       className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#C85A17] bg-white px-3 py-3 text-sm font-semibold text-[#C85A17] transition hover:bg-[#C85A17] hover:text-white"
@@ -120,72 +145,11 @@ export default function PlansAndMenuSection({
                     </a>
                   </div>
                 </div>
-              );
-            })}
-          </div>
+              </Reveal>
+            );
+          })}
         </div>
-      </section>
-
-      {/* Weekly Menu */}
-      <section id="weekly-menu" className="scroll-mt-20 border-t border-[#E6D8C5] py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1B6B3A]/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#1B6B3A]">
-                <CalendarDays className="h-3.5 w-3.5" />
-                Homestyle Variety
-              </span>
-              <h2 className="mt-3 font-serif text-3xl font-bold tracking-tight text-[#241A13] sm:text-4xl">
-                Sample Weekly Haryana Ghar Ka Menu
-              </h2>
-              <p className="mt-2 text-base text-[#5C4D42]">
-                Fresh seasonal vegetables sourced from local Haryana mandis, cooked daily
-                without repetitive gravy bases.
-              </p>
-            </div>
-            <a
-              href={getWhatsAppUrl(
-                `Namaste ${SITE_CONFIG.brandName}! Please send me today's live tiffin menu.`
-              )}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#16A34A] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#15803D]"
-            >
-              <MessageCircle className="h-4 w-4" />
-              Get Today&apos;s Menu on WhatsApp
-            </a>
-          </div>
-
-          <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {WEEKLY_MENU.map((item) => (
-              <div
-                key={item.day}
-                className="flex flex-col justify-between rounded-2xl border border-[#E6D8C5] bg-white p-5 shadow-xs"
-              >
-                <div>
-                  <h3 className="font-serif text-lg font-bold text-[#C85A17]">
-                    {item.day}
-                  </h3>
-                  <div className="mt-3 space-y-2.5 text-sm">
-                    <div>
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#1B6B3A]">
-                        Lunch
-                      </span>
-                      <p className="mt-0.5 text-[#241A13]">{item.lunch}</p>
-                    </div>
-                    <div className="border-t border-[#EFE6D8] pt-2.5">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#5C4D42]">
-                        Dinner
-                      </span>
-                      <p className="mt-0.5 text-[#241A13]">{item.dinner}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-    </>
+      </div>
+    </section>
   );
 }
