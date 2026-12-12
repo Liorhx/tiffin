@@ -218,7 +218,7 @@ export default function HaryanaLeafletMap({
 
   return (
     <div className="relative h-full w-full overflow-hidden rounded-2xl border border-[#E6D8C5]">
-      <div ref={containerRef} className="h-[430px] w-full sm:h-[520px] lg:h-[580px]" />
+      <div ref={containerRef} className="h-[310px] w-full sm:h-[480px] lg:h-[560px]" />
     </div>
   );
 }
